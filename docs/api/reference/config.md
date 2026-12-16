@@ -111,6 +111,7 @@ field names (case-sensitive).
 - [**GEOIP_DATABASE_PATH**](#leadr.config.CommonSettings.GEOIP_DATABASE_PATH) (<code>[Path](#pathlib.Path)</code>) –
 - [**GEOIP_DOWNLOAD_ENABLED**](#leadr.config.CommonSettings.GEOIP_DOWNLOAD_ENABLED) (<code>[bool](#bool)</code>) –
 - [**GEOIP_REFRESH_DAYS**](#leadr.config.CommonSettings.GEOIP_REFRESH_DAYS) (<code>[int](#int)</code>) –
+- [**GODOT_SDK_FINGERPRINT_FIX_VERSION**](#leadr.config.CommonSettings.GODOT_SDK_FINGERPRINT_FIX_VERSION) (<code>[str](#str)</code>) –
 - [**INVITE_CODE_EXPIRY_SECONDS**](#leadr.config.CommonSettings.INVITE_CODE_EXPIRY_SECONDS) (<code>[int](#int)</code>) –
 - [**JOB_MODE**](#leadr.config.CommonSettings.JOB_MODE) (<code>[bool](#bool)</code>) –
 - [**JWT_LIFETIME_SECONDS**](#leadr.config.CommonSettings.JWT_LIFETIME_SECONDS) (<code>[int](#int)</code>) –
@@ -476,6 +477,12 @@ GEOIP_DOWNLOAD_ENABLED: bool = Field(default=True, description='Enable GeoIP dat
 GEOIP_REFRESH_DAYS: int = Field(default=7, description='Number of days between GeoIP database refresh downloads (default: 7 days)')
 ```
 
+##### `leadr.config.CommonSettings.GODOT_SDK_FINGERPRINT_FIX_VERSION`
+
+```python
+GODOT_SDK_FINGERPRINT_FIX_VERSION: str = Field(default='0.2.0', description='First Godot SDK version with web fingerprint fix. Earlier versions on web platform skip identity rate limiting.')
+```
+
 ##### `leadr.config.CommonSettings.INVITE_CODE_EXPIRY_SECONDS`
 
 ```python
@@ -629,7 +636,7 @@ SUPERADMIN_ACCOUNT_SLUG: str = Field(default='leadr', description='URL-friendly 
 ##### `leadr.config.CommonSettings.SUPERADMIN_API_KEY`
 
 ```python
-SUPERADMIN_API_KEY: str = Field(default=..., description='API key for the superadmin user. Must start with \'ldr_\'. Generate with: echo "ldr_$(openssl rand -base64 60 | tr -d \'/+=\\n\')"')
+SUPERADMIN_API_KEY: str = Field(default=..., description='API key for the superadmin user: \'ldr_\' followed by 64-128 letters or digits, longer than standard keys because it has system-wide powers. Generate with: echo "ldr_$(openssl rand -base64 60 | tr -d \'/+=\\n\')"')
 ```
 
 ##### `leadr.config.CommonSettings.SUPERADMIN_API_KEY_NAME`
@@ -775,6 +782,7 @@ This is the default settings class used when ENV != 'TEST'.
 - [**GEOIP_DATABASE_PATH**](#leadr.config.Settings.GEOIP_DATABASE_PATH) (<code>[Path](#pathlib.Path)</code>) –
 - [**GEOIP_DOWNLOAD_ENABLED**](#leadr.config.Settings.GEOIP_DOWNLOAD_ENABLED) (<code>[bool](#bool)</code>) –
 - [**GEOIP_REFRESH_DAYS**](#leadr.config.Settings.GEOIP_REFRESH_DAYS) (<code>[int](#int)</code>) –
+- [**GODOT_SDK_FINGERPRINT_FIX_VERSION**](#leadr.config.Settings.GODOT_SDK_FINGERPRINT_FIX_VERSION) (<code>[str](#str)</code>) –
 - [**INVITE_CODE_EXPIRY_SECONDS**](#leadr.config.Settings.INVITE_CODE_EXPIRY_SECONDS) (<code>[int](#int)</code>) –
 - [**JOB_MODE**](#leadr.config.Settings.JOB_MODE) (<code>[bool](#bool)</code>) –
 - [**JWT_LIFETIME_SECONDS**](#leadr.config.Settings.JWT_LIFETIME_SECONDS) (<code>[int](#int)</code>) –
@@ -884,6 +892,7 @@ Test-specific overrides can be added here.
 - [**GEOIP_DATABASE_PATH**](#leadr.config.TestSettings.GEOIP_DATABASE_PATH) (<code>[Path](#pathlib.Path)</code>) –
 - [**GEOIP_DOWNLOAD_ENABLED**](#leadr.config.TestSettings.GEOIP_DOWNLOAD_ENABLED) (<code>[bool](#bool)</code>) –
 - [**GEOIP_REFRESH_DAYS**](#leadr.config.TestSettings.GEOIP_REFRESH_DAYS) (<code>[int](#int)</code>) –
+- [**GODOT_SDK_FINGERPRINT_FIX_VERSION**](#leadr.config.TestSettings.GODOT_SDK_FINGERPRINT_FIX_VERSION) (<code>[str](#str)</code>) –
 - [**INVITE_CODE_EXPIRY_SECONDS**](#leadr.config.TestSettings.INVITE_CODE_EXPIRY_SECONDS) (<code>[int](#int)</code>) –
 - [**JOB_MODE**](#leadr.config.TestSettings.JOB_MODE) (<code>[bool](#bool)</code>) –
 - [**JWT_LIFETIME_SECONDS**](#leadr.config.TestSettings.JWT_LIFETIME_SECONDS) (<code>[int](#int)</code>) –
@@ -1249,6 +1258,12 @@ GEOIP_DOWNLOAD_ENABLED: bool = Field(default=True, description='Enable GeoIP dat
 GEOIP_REFRESH_DAYS: int = Field(default=7, description='Number of days between GeoIP database refresh downloads (default: 7 days)')
 ```
 
+##### `leadr.config.TestSettings.GODOT_SDK_FINGERPRINT_FIX_VERSION`
+
+```python
+GODOT_SDK_FINGERPRINT_FIX_VERSION: str = Field(default='0.2.0', description='First Godot SDK version with web fingerprint fix. Earlier versions on web platform skip identity rate limiting.')
+```
+
 ##### `leadr.config.TestSettings.INVITE_CODE_EXPIRY_SECONDS`
 
 ```python
@@ -1402,7 +1417,7 @@ SUPERADMIN_ACCOUNT_SLUG: str = Field(default='leadr', description='URL-friendly 
 ##### `leadr.config.TestSettings.SUPERADMIN_API_KEY`
 
 ```python
-SUPERADMIN_API_KEY: str = Field(default='ldr_test_superadmin_key_for_testing_12345678', description='Test superadmin API key (must start with ldr_)')
+SUPERADMIN_API_KEY: str = Field(default='ldr_testsuperadminkeyfortestingonly0testsuperadminkeyfortestingonly0', description="Test superadmin API key ('ldr_' followed by 64-128 letters or digits)")
 ```
 
 ##### `leadr.config.TestSettings.SUPERADMIN_API_KEY_NAME`

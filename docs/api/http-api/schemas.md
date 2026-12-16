@@ -28,7 +28,7 @@ APIKeyResponse
 |account_id|string|true|none|ID of the account this key belongs to|
 |user_id|string|true|none|ID of the user who owns this API key|
 |name|string|true|none|Human-readable name for the API key|
-|prefix|string|true|none|Key prefix for identification (first 8 characters)|
+|prefix|string|true|none|Non-secret lookup prefix for identification (first 14 characters)|
 |status|[APIKeyStatus](./schemas.md#apikeystatus)|true|none|Current status (active, revoked, expired)|
 |last_used_at|any|false|none|Timestamp of last successful authentication (UTC)|
 
@@ -2316,7 +2316,7 @@ CreateAPIKeyResponse
 |id|string|true|none|Unique identifier for the API key|
 |name|string|true|none|Human-readable name for the API key|
 |key|string|true|none|Plain text API key. ONLY returned at creation - save this securely!|
-|prefix|string|true|none|Key prefix for identification (first 8 characters)|
+|prefix|string|true|none|Non-secret lookup prefix for identification (first 14 characters)|
 |status|[APIKeyStatus](./schemas.md#apikeystatus)|true|none|Current status of the API key|
 |expires_at|any|false|none|Expiration timestamp (UTC), or null if never expires|
 
@@ -5446,6 +5446,120 @@ VerifyCodeResponse
 |verification_token|string|true|none|Temporary token for completing registration|
 |expires_in|integer|true|none|Seconds until the token expires|
 |type|string|true|none|Type of verification: REGISTRATION for new accounts, INVITE for invited users|
+
+## WhoAmIAPIKey
+
+```json
+{
+  "id": "string",
+  "name": "string",
+  "prefix": "string",
+  "expires_at": "2019-08-24T14:15:22Z"
+}
+
+```
+
+WhoAmIAPIKey
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|id|string|true|none|ID of the API key used for this request|
+|name|string|true|none|Human-readable name of the API key|
+|prefix|string|true|none|Non-secret lookup prefix for identification (first 14 characters)|
+|expires_at|any|false|none|Expiration timestamp (UTC), or null if never expires|
+
+anyOf
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|» *anonymous*|string(date-time)|false|none|none|
+
+or
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|» *anonymous*|null|false|none|none|
+
+## WhoAmIAccount
+
+```json
+{
+  "id": "string",
+  "name": "string",
+  "slug": "string"
+}
+
+```
+
+WhoAmIAccount
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|id|string|true|none|ID of the API key's account|
+|name|string|true|none|Name of the API key's account|
+|slug|string|true|none|URL slug of the API key's account|
+
+## WhoAmIResponse
+
+```json
+{
+  "user": {
+    "id": "string",
+    "email": "string",
+    "display_name": "string",
+    "super_admin": true
+  },
+  "account": {
+    "id": "string",
+    "name": "string",
+    "slug": "string"
+  },
+  "api_key": {
+    "id": "string",
+    "name": "string",
+    "prefix": "string",
+    "expires_at": "2019-08-24T14:15:22Z"
+  }
+}
+
+```
+
+WhoAmIResponse
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|user|[WhoAmIUser](./schemas.md#whoamiuser)|true|none|The authenticated user.|
+|account|[WhoAmIAccount](./schemas.md#whoamiaccount)|true|none|The account the request acts as (the API key's own account).|
+|api_key|[WhoAmIAPIKey](./schemas.md#whoamiapikey)|true|none|Non-secret metadata about the API key used for the request.<br><br>Includes the non-secret lookup prefix the API already exposes for key<br>identification, but never the key itself or its hash.|
+
+## WhoAmIUser
+
+```json
+{
+  "id": "string",
+  "email": "string",
+  "display_name": "string",
+  "super_admin": true
+}
+
+```
+
+WhoAmIUser
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|id|string|true|none|ID of the authenticated user|
+|email|string|true|none|Email address of the authenticated user|
+|display_name|string|true|none|Display name of the authenticated user|
+|super_admin|boolean|true|none|Whether the user has superadmin privileges|
 
 ## ZeroDenominatorPolicy
 
