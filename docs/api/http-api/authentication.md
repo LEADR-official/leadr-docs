@@ -1,5 +1,107 @@
 # Authentication
 
+## Whoami
+
+=== "Python"
+
+    ```python
+    import requests
+    headers = {
+      'Accept': 'application/json',
+      'leadr-api-key': 'string',
+      'authorization': 'string',
+      'leadr-client-nonce': 'string'
+    }
+
+    r = requests.get('/v1/whoami', headers = headers)
+
+    print(r.json())
+
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+
+    const headers = {
+      'Accept':'application/json',
+      'leadr-api-key':'string',
+      'authorization':'string',
+      'leadr-client-nonce':'string'
+    };
+
+    fetch('/v1/whoami',
+    {
+      method: 'GET',
+
+      headers: headers
+    })
+    .then(function(res) {
+        return res.json();
+    }).then(function(body) {
+        console.log(body);
+    });
+
+    ```
+`GET /v1/whoami`
+
+Describe the user, account and API key behind this request.
+
+Lets clients confirm a key works and learn which account it acts as in a
+single call. Never returns key material: the caller already holds the key.
+
+Returns:
+    WhoAmIResponse for the authenticated principal.
+
+Raises:
+    401: API key missing, malformed, unknown, revoked or expired.
+    403: The key's user or account is suspended.
+
+### Parameters
+
+|Name|In|Type|Required|Description|
+|---|---|---|---|---|
+|account_id|query|any|false|none|
+|leadr-api-key|header|any|false|none|
+|authorization|header|any|false|none|
+|leadr-client-nonce|header|any|false|none|
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "user": {
+    "id": "string",
+    "email": "string",
+    "display_name": "string",
+    "super_admin": true
+  },
+  "account": {
+    "id": "string",
+    "name": "string",
+    "slug": "string"
+  },
+  "api_key": {
+    "id": "string",
+    "name": "string",
+    "prefix": "string",
+    "expires_at": "2019-08-24T14:15:22Z"
+  }
+}
+```
+
+### Responses
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Successful Response|[WhoAmIResponse](./schemas.md#whoamiresponse)|
+|422|[Unprocessable Entity](https://tools.ietf.org/html/rfc2518#section-10.3)|Validation Error|[HTTPValidationError](./schemas.md#httpvalidationerror)|
+
+!!! success
+    This operation does not require authentication
+
 ## Generate Nonce
 
 === "Python"

@@ -720,6 +720,8 @@ USED = 'used'
 - [**identity_routes**](#leadr.auth.api.identity_routes) – API routes for identity management.
 - [**identity_schemas**](#leadr.auth.api.identity_schemas) – API request and response models for identities.
 - [**identity_session_routes**](#leadr.auth.api.identity_session_routes) – API routes for identity session management.
+- [**whoami_routes**](#leadr.auth.api.whoami_routes) – API route describing the authenticated caller.
+- [**whoami_schemas**](#leadr.auth.api.whoami_schemas) – API schemas for the whoami endpoint.
 
 ##### `leadr.auth.api.api_key_routes`
 
@@ -958,7 +960,7 @@ name: str = Field(description='Human-readable name for the API key')
 ####### `leadr.auth.api.api_key_schemas.APIKeyResponse.prefix`
 
 ```python
-prefix: str = Field(description='Key prefix for identification (first 8 characters)')
+prefix: str = Field(description='Non-secret lookup prefix for identification (first 14 characters)')
 ```
 
 ####### `leadr.auth.api.api_key_schemas.APIKeyResponse.status`
@@ -1089,7 +1091,7 @@ name: str = Field(description='Human-readable name for the API key')
 ####### `leadr.auth.api.api_key_schemas.CreateAPIKeyResponse.prefix`
 
 ```python
-prefix: str = Field(description='Key prefix for identification (first 8 characters)')
+prefix: str = Field(description='Non-secret lookup prefix for identification (first 14 characters)')
 ```
 
 ####### `leadr.auth.api.api_key_schemas.CreateAPIKeyResponse.status`
@@ -2156,6 +2158,232 @@ Marks the session as revoked, preventing further use.
 router = APIRouter()
 ```
 
+##### `leadr.auth.api.whoami_routes`
+
+API route describing the authenticated caller.
+
+**Functions:**
+
+- [**whoami**](#leadr.auth.api.whoami_routes.whoami) – Describe the user, account and API key behind this request.
+
+**Attributes:**
+
+- [**router**](#leadr.auth.api.whoami_routes.router) –
+
+###### `leadr.auth.api.whoami_routes.router`
+
+```python
+router = APIRouter()
+```
+
+###### `leadr.auth.api.whoami_routes.whoami`
+
+```python
+whoami(auth, account_service)
+```
+
+Describe the user, account and API key behind this request.
+
+Lets clients confirm a key works and learn which account it acts as in a
+single call. Never returns key material: the caller already holds the key.
+
+**Returns:**
+
+- <code>[WhoAmIResponse](#leadr.auth.api.whoami_schemas.WhoAmIResponse)</code> – WhoAmIResponse for the authenticated principal.
+
+**Raises:**
+
+- <code>401</code> – API key missing, malformed, unknown, revoked or expired.
+- <code>403</code> – The key's user or account is suspended.
+
+##### `leadr.auth.api.whoami_schemas`
+
+API schemas for the whoami endpoint.
+
+**Classes:**
+
+- [**WhoAmIAPIKey**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey) – Non-secret metadata about the API key used for the request.
+- [**WhoAmIAccount**](#leadr.auth.api.whoami_schemas.WhoAmIAccount) – The account the request acts as (the API key's own account).
+- [**WhoAmIResponse**](#leadr.auth.api.whoami_schemas.WhoAmIResponse) – Identity of the caller, as resolved from their API key.
+- [**WhoAmIUser**](#leadr.auth.api.whoami_schemas.WhoAmIUser) – The authenticated user.
+
+###### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey`
+
+Bases: <code>[BaseModel](#pydantic.BaseModel)</code>
+
+Non-secret metadata about the API key used for the request.
+
+Includes the non-secret lookup prefix the API already exposes for key
+identification, but never the key itself or its hash.
+
+**Attributes:**
+
+- [**expires_at**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey.expires_at) (<code>[datetime](#datetime.datetime) | None</code>) –
+- [**id**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey.id) (<code>[APIKeyID](./common.md#leadr.common.domain.ids.APIKeyID)</code>) –
+- [**model_config**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey.model_config) –
+- [**name**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey.name) (<code>[str](#str)</code>) –
+- [**prefix**](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey.prefix) (<code>[str](#str)</code>) –
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey.expires_at`
+
+```python
+expires_at: datetime | None = Field(default=None, description='Expiration timestamp (UTC), or null if never expires')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey.id`
+
+```python
+id: APIKeyID = Field(description='ID of the API key used for this request')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey.model_config`
+
+```python
+model_config = ConfigDict(extra='forbid')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey.name`
+
+```python
+name: str = Field(description='Human-readable name of the API key')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAPIKey.prefix`
+
+```python
+prefix: str = Field(description='Non-secret lookup prefix for identification (first 14 characters)')
+```
+
+###### `leadr.auth.api.whoami_schemas.WhoAmIAccount`
+
+Bases: <code>[BaseModel](#pydantic.BaseModel)</code>
+
+The account the request acts as (the API key's own account).
+
+**Attributes:**
+
+- [**id**](#leadr.auth.api.whoami_schemas.WhoAmIAccount.id) (<code>[AccountID](./common.md#leadr.common.domain.ids.AccountID)</code>) –
+- [**model_config**](#leadr.auth.api.whoami_schemas.WhoAmIAccount.model_config) –
+- [**name**](#leadr.auth.api.whoami_schemas.WhoAmIAccount.name) (<code>[str](#str)</code>) –
+- [**slug**](#leadr.auth.api.whoami_schemas.WhoAmIAccount.slug) (<code>[str](#str)</code>) –
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAccount.id`
+
+```python
+id: AccountID = Field(description="ID of the API key's account")
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAccount.model_config`
+
+```python
+model_config = ConfigDict(extra='forbid')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAccount.name`
+
+```python
+name: str = Field(description="Name of the API key's account")
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIAccount.slug`
+
+```python
+slug: str = Field(description="URL slug of the API key's account")
+```
+
+###### `leadr.auth.api.whoami_schemas.WhoAmIResponse`
+
+Bases: <code>[BaseModel](#pydantic.BaseModel)</code>
+
+Identity of the caller, as resolved from their API key.
+
+**Functions:**
+
+- [**from_domain**](#leadr.auth.api.whoami_schemas.WhoAmIResponse.from_domain) – Build the response from the authenticated principal's domain entities.
+
+**Attributes:**
+
+- [**account**](#leadr.auth.api.whoami_schemas.WhoAmIResponse.account) (<code>[WhoAmIAccount](#leadr.auth.api.whoami_schemas.WhoAmIAccount)</code>) –
+- [**api_key**](#leadr.auth.api.whoami_schemas.WhoAmIResponse.api_key) (<code>[WhoAmIAPIKey](#leadr.auth.api.whoami_schemas.WhoAmIAPIKey)</code>) –
+- [**model_config**](#leadr.auth.api.whoami_schemas.WhoAmIResponse.model_config) –
+- [**user**](#leadr.auth.api.whoami_schemas.WhoAmIResponse.user) (<code>[WhoAmIUser](#leadr.auth.api.whoami_schemas.WhoAmIUser)</code>) –
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIResponse.account`
+
+```python
+account: WhoAmIAccount
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIResponse.api_key`
+
+```python
+api_key: WhoAmIAPIKey
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIResponse.from_domain`
+
+```python
+from_domain(user, account, api_key)
+```
+
+Build the response from the authenticated principal's domain entities.
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIResponse.model_config`
+
+```python
+model_config = ConfigDict(extra='forbid')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIResponse.user`
+
+```python
+user: WhoAmIUser
+```
+
+###### `leadr.auth.api.whoami_schemas.WhoAmIUser`
+
+Bases: <code>[BaseModel](#pydantic.BaseModel)</code>
+
+The authenticated user.
+
+**Attributes:**
+
+- [**display_name**](#leadr.auth.api.whoami_schemas.WhoAmIUser.display_name) (<code>[str](#str)</code>) –
+- [**email**](#leadr.auth.api.whoami_schemas.WhoAmIUser.email) (<code>[str](#str)</code>) –
+- [**id**](#leadr.auth.api.whoami_schemas.WhoAmIUser.id) (<code>[UserID](./common.md#leadr.common.domain.ids.UserID)</code>) –
+- [**model_config**](#leadr.auth.api.whoami_schemas.WhoAmIUser.model_config) –
+- [**super_admin**](#leadr.auth.api.whoami_schemas.WhoAmIUser.super_admin) (<code>[bool](#bool)</code>) –
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIUser.display_name`
+
+```python
+display_name: str = Field(description='Display name of the authenticated user')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIUser.email`
+
+```python
+email: str = Field(description='Email address of the authenticated user')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIUser.id`
+
+```python
+id: UserID = Field(description='ID of the authenticated user')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIUser.model_config`
+
+```python
+model_config = ConfigDict(extra='forbid')
+```
+
+####### `leadr.auth.api.whoami_schemas.WhoAmIUser.super_admin`
+
+```python
+super_admin: bool = Field(description='Whether the user has superadmin privileges')
+```
+
 #### `leadr.auth.bootstrap`
 
 Superadmin bootstrap functionality.
@@ -2746,6 +2974,8 @@ API Key domain model.
 **Classes:**
 
 - [**APIKey**](#leadr.auth.domain.api_key.APIKey) – API Key domain entity.
+- [**APIKeyAuthenticationError**](#leadr.auth.domain.api_key.APIKeyAuthenticationError) – Raised when an API key cannot be used to authenticate.
+- [**APIKeyRejectReason**](#leadr.auth.domain.api_key.APIKeyRejectReason) – Why an API key failed authentication.
 - [**APIKeyStatus**](#leadr.auth.domain.api_key.APIKeyStatus) – API Key status enumeration.
 
 ###### `leadr.auth.domain.api_key.APIKey`
@@ -2761,6 +2991,7 @@ Each API key is owned by a specific user within the account.
 
 **Functions:**
 
+- [**invalid_reason**](#leadr.auth.domain.api_key.APIKey.invalid_reason) – Explain why the key cannot be used, if it cannot.
 - [**is_expired**](#leadr.auth.domain.api_key.APIKey.is_expired) – Check if the API key has expired.
 - [**is_valid**](#leadr.auth.domain.api_key.APIKey.is_valid) – Check if the API key is valid for use.
 - [**record_usage**](#leadr.auth.domain.api_key.APIKey.record_usage) – Record that the API key was used.
@@ -2815,6 +3046,18 @@ expires_at: datetime | None = None
 ```python
 id: APIKeyID = Field(frozen=True, default_factory=APIKeyID, description='Unique API key identifier')
 ```
+
+####### `leadr.auth.domain.api_key.APIKey.invalid_reason`
+
+```python
+invalid_reason()
+```
+
+Explain why the key cannot be used, if it cannot.
+
+**Returns:**
+
+- <code>[APIKeyRejectReason](#leadr.auth.domain.api_key.APIKeyRejectReason) | None</code> – KEY_REVOKED or KEY_EXPIRED when unusable (revocation wins), else None.
 
 ####### `leadr.auth.domain.api_key.APIKey.is_deleted`
 
@@ -2968,6 +3211,105 @@ validate_key_prefix(value)
 ```
 
 Validate that key_prefix starts with 'ldr\_'.
+
+###### `leadr.auth.domain.api_key.APIKeyAuthenticationError`
+
+```python
+APIKeyAuthenticationError(reason)
+```
+
+Bases: <code>[DomainError](./common.md#leadr.common.domain.exceptions.DomainError)</code>
+
+Raised when an API key cannot be used to authenticate.
+
+**Parameters:**
+
+- **reason** (<code>[APIKeyRejectReason](#leadr.auth.domain.api_key.APIKeyRejectReason)</code>) – The specific reason the key was rejected.
+
+**Attributes:**
+
+- [**message**](#leadr.auth.domain.api_key.APIKeyAuthenticationError.message) –
+- [**reason**](#leadr.auth.domain.api_key.APIKeyAuthenticationError.reason) –
+
+####### `leadr.auth.domain.api_key.APIKeyAuthenticationError.message`
+
+```python
+message = message
+```
+
+####### `leadr.auth.domain.api_key.APIKeyAuthenticationError.reason`
+
+```python
+reason = reason
+```
+
+###### `leadr.auth.domain.api_key.APIKeyRejectReason`
+
+Bases: <code>[StrEnum](#enum.StrEnum)</code>
+
+Why an API key failed authentication.
+
+Recorded in access logs for forensics. Never returned to the client, which
+only sees a generic 401 (or 403 for suspension).
+
+**Attributes:**
+
+- [**ACCOUNT_SUSPENDED**](#leadr.auth.domain.api_key.APIKeyRejectReason.ACCOUNT_SUSPENDED) –
+- [**HASH_MISMATCH**](#leadr.auth.domain.api_key.APIKeyRejectReason.HASH_MISMATCH) –
+- [**KEY_EXPIRED**](#leadr.auth.domain.api_key.APIKeyRejectReason.KEY_EXPIRED) –
+- [**KEY_REVOKED**](#leadr.auth.domain.api_key.APIKeyRejectReason.KEY_REVOKED) –
+- [**MALFORMED_KEY**](#leadr.auth.domain.api_key.APIKeyRejectReason.MALFORMED_KEY) –
+- [**NO_API_KEY**](#leadr.auth.domain.api_key.APIKeyRejectReason.NO_API_KEY) –
+- [**PREFIX_NOT_FOUND**](#leadr.auth.domain.api_key.APIKeyRejectReason.PREFIX_NOT_FOUND) –
+- [**USER_SUSPENDED**](#leadr.auth.domain.api_key.APIKeyRejectReason.USER_SUSPENDED) –
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.ACCOUNT_SUSPENDED`
+
+```python
+ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.HASH_MISMATCH`
+
+```python
+HASH_MISMATCH = 'HASH_MISMATCH'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.KEY_EXPIRED`
+
+```python
+KEY_EXPIRED = 'KEY_EXPIRED'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.KEY_REVOKED`
+
+```python
+KEY_REVOKED = 'KEY_REVOKED'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.MALFORMED_KEY`
+
+```python
+MALFORMED_KEY = 'MALFORMED_KEY'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.NO_API_KEY`
+
+```python
+NO_API_KEY = 'NO_API_KEY'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.PREFIX_NOT_FOUND`
+
+```python
+PREFIX_NOT_FOUND = 'PREFIX_NOT_FOUND'
+```
+
+####### `leadr.auth.domain.api_key.APIKeyRejectReason.USER_SUSPENDED`
+
+```python
+USER_SUSPENDED = 'USER_SUSPENDED'
+```
 
 ###### `leadr.auth.domain.api_key.APIKeyStatus`
 
@@ -3958,12 +4300,18 @@ Cryptographic operations for API keys.
 
 - [**generate_api_key**](#leadr.auth.services.api_key_crypto.generate_api_key) – Generate a secure random API key with 'ldr\_' prefix.
 - [**hash_api_key**](#leadr.auth.services.api_key_crypto.hash_api_key) – Hash an API key for secure storage using HMAC-SHA256.
+- [**is_standard_api_key**](#leadr.auth.services.api_key_crypto.is_standard_api_key) – Return True if key matches the standard generated key format.
+- [**is_superadmin_api_key**](#leadr.auth.services.api_key_crypto.is_superadmin_api_key) – Return True if key matches the longer superadmin bootstrap key format.
+- [**is_well_formed_api_key**](#leadr.auth.services.api_key_crypto.is_well_formed_api_key) – Return True if key is in one of the two known API key formats.
 - [**verify_api_key**](#leadr.auth.services.api_key_crypto.verify_api_key) – Verify an API key against its stored hash.
 
 **Attributes:**
 
 - [**API_KEY_BYTES**](#leadr.auth.services.api_key_crypto.API_KEY_BYTES) –
+- [**API_KEY_LOOKUP_PREFIX_LENGTH**](#leadr.auth.services.api_key_crypto.API_KEY_LOOKUP_PREFIX_LENGTH) –
 - [**API_KEY_PREFIX**](#leadr.auth.services.api_key_crypto.API_KEY_PREFIX) –
+- [**STANDARD_API_KEY_PATTERN**](#leadr.auth.services.api_key_crypto.STANDARD_API_KEY_PATTERN) –
+- [**SUPERADMIN_API_KEY_PATTERN**](#leadr.auth.services.api_key_crypto.SUPERADMIN_API_KEY_PATTERN) –
 
 ###### `leadr.auth.services.api_key_crypto.API_KEY_BYTES`
 
@@ -3971,10 +4319,28 @@ Cryptographic operations for API keys.
 API_KEY_BYTES = 32
 ```
 
+###### `leadr.auth.services.api_key_crypto.API_KEY_LOOKUP_PREFIX_LENGTH`
+
+```python
+API_KEY_LOOKUP_PREFIX_LENGTH = 14
+```
+
 ###### `leadr.auth.services.api_key_crypto.API_KEY_PREFIX`
 
 ```python
 API_KEY_PREFIX = 'ldr_'
+```
+
+###### `leadr.auth.services.api_key_crypto.STANDARD_API_KEY_PATTERN`
+
+```python
+STANDARD_API_KEY_PATTERN = re.compile('ldr_[A-Za-z0-9_-]{43}')
+```
+
+###### `leadr.auth.services.api_key_crypto.SUPERADMIN_API_KEY_PATTERN`
+
+```python
+SUPERADMIN_API_KEY_PATTERN = re.compile('ldr_[A-Za-z0-9]{64,128}')
 ```
 
 ###### `leadr.auth.services.api_key_crypto.generate_api_key`
@@ -4037,6 +4403,30 @@ database compromise alone isn't enough to validate keys.
 > > > 64
 
 </details>
+
+###### `leadr.auth.services.api_key_crypto.is_standard_api_key`
+
+```python
+is_standard_api_key(key)
+```
+
+Return True if key matches the standard generated key format.
+
+###### `leadr.auth.services.api_key_crypto.is_superadmin_api_key`
+
+```python
+is_superadmin_api_key(key)
+```
+
+Return True if key matches the longer superadmin bootstrap key format.
+
+###### `leadr.auth.services.api_key_crypto.is_well_formed_api_key`
+
+```python
+is_well_formed_api_key(key)
+```
+
+Return True if key is in one of the two known API key formats.
 
 ###### `leadr.auth.services.api_key_crypto.verify_api_key`
 
@@ -4107,7 +4497,6 @@ and repository layer.
 - [**should_update_usage**](#leadr.auth.services.api_key_service.APIKeyService.should_update_usage) – Check if last_used_at needs updating based on configurable threshold.
 - [**soft_delete**](#leadr.auth.services.api_key_service.APIKeyService.soft_delete) – Soft-delete an entity and return it before deletion.
 - [**update_api_key_status**](#leadr.auth.services.api_key_service.APIKeyService.update_api_key_status) – Update the status of an API key.
-- [**validate_api_key**](#leadr.auth.services.api_key_service.APIKeyService.validate_api_key) – Validate an API key and return the domain entity if valid.
 - [**validate_api_key_with_user**](#leadr.auth.services.api_key_service.APIKeyService.validate_api_key_with_user) – Validate an API key and return both the key and associated user.
 
 **Attributes:**
@@ -4195,6 +4584,10 @@ not generate a random key and only returns the APIKey entity.
 
 - <code>[APIKey](#leadr.auth.domain.api_key.APIKey)</code> – The created APIKey domain entity.
 
+**Raises:**
+
+- <code>[ValueError](#ValueError)</code> – If key_value is not in a known API key format.
+
 <details class="example" open markdown="1">
 <summary>Example</summary>
 
@@ -4202,7 +4595,7 @@ not generate a random key and only returns the APIKey entity.
 > > > ... account_id=account_id,
 > > > ... user_id=user_id,
 > > > ... name="Superadmin Key",
-> > > ... key_value="ldr_fixed_key_for_bootstrap",
+> > > ... key_value=settings.SUPERADMIN_API_KEY,
 > > > ... )
 
 </details>
@@ -4457,44 +4850,6 @@ Update the status of an API key.
 - <code>[EntityNotFoundError](./common.md#leadr.common.domain.exceptions.EntityNotFoundError)</code> – If the key doesn't exist.
 - <code>[ValueError](#ValueError)</code> – If the status is invalid.
 
-####### `leadr.auth.services.api_key_service.APIKeyService.validate_api_key`
-
-```python
-validate_api_key(plain_key)
-```
-
-Validate an API key and return the domain entity if valid.
-
-Performs the following checks:
-
-1. Extracts prefix and looks up key in database
-1. Verifies the hash matches
-1. Checks if key is active (not revoked)
-1. Checks if key is not expired
-
-Note: This method does NOT update last_used_at. The caller should check
-should_update_usage() and schedule record_usage_async() via background task
-if needed.
-
-**Parameters:**
-
-- **plain_key** (<code>[str](#str)</code>) – The plain API key string to validate.
-
-**Returns:**
-
-- <code>[APIKey](#leadr.auth.domain.api_key.APIKey) | None</code> – The APIKey domain entity if valid, None otherwise.
-
-<details class="example" open markdown="1">
-<summary>Example</summary>
-
-> > > api_key = await service.validate_api_key("ldr_abc123...")
-> > > if api_key:
-> > > ... print(f"Valid key for account {api_key.account_id}")
-> > > ... else:
-> > > ... print("Invalid or expired key")
-
-</details>
-
 ####### `leadr.auth.services.api_key_service.APIKeyService.validate_api_key_with_user`
 
 ```python
@@ -4503,15 +4858,18 @@ validate_api_key_with_user(plain_key)
 
 Validate an API key and return both the key and associated user.
 
-This method performs a single JOIN query to retrieve both the API key
-and user in one database round-trip, reducing auth latency.
+This method performs a single JOIN query to retrieve the API key, its
+user and its account status in one database round-trip.
 
-Performs the following checks:
+Performs the following checks, in order:
 
-1. Extracts prefix and looks up key + user in database via JOIN
+1. Extracts prefix and looks up key + user + account status via JOIN
 1. Verifies the hash matches
-1. Checks if key is active (not revoked)
-1. Checks if key is not expired
+1. Checks the key is active (not revoked) and not expired
+1. Checks neither the user nor the account is suspended
+
+Status checks run only after the hash matches, so suspension is never
+revealed to a caller who doesn't hold the genuine key.
 
 Note: This method does NOT update last_used_at. The caller should check
 should_update_usage() and schedule record_usage_async() via background task
@@ -4523,19 +4881,11 @@ if needed.
 
 **Returns:**
 
-- <code>[tuple](#tuple)\[[APIKey](#leadr.auth.domain.api_key.APIKey), [User](./accounts.md#leadr.accounts.domain.user.User)\] | None</code> – A tuple of (APIKey, User) if valid, None otherwise.
+- <code>[tuple](#tuple)\[[APIKey](#leadr.auth.domain.api_key.APIKey), [User](./accounts.md#leadr.accounts.domain.user.User)\]</code> – A tuple of (APIKey, User).
 
-<details class="example" open markdown="1">
-<summary>Example</summary>
+**Raises:**
 
-> > > result = await service.validate_api_key_with_user("ldr_abc123...")
-> > > if result:
-> > > ... api_key, user = result
-> > > ... print(f"Valid key for user {user.email}")
-> > > ... else:
-> > > ... print("Invalid or expired key")
-
-</details>
+- <code>[APIKeyAuthenticationError](#leadr.auth.domain.api_key.APIKeyAuthenticationError)</code> – With the specific reject reason.
 
 ##### `leadr.auth.services.dependencies`
 
@@ -5804,7 +6154,7 @@ API Key repository for managing API key persistence.
 - [**filter**](./auth.md#leadr.auth.services.repositories.APIKeyRepository.filter) – Filter API keys by account and optional criteria with pagination.
 - [**get_by_id**](#leadr.auth.services.repositories.APIKeyRepository.get_by_id) – Get an entity by its ID.
 - [**get_by_prefix**](#leadr.auth.services.repositories.APIKeyRepository.get_by_prefix) – Get API key by prefix, returns None if not found or soft-deleted.
-- [**get_by_prefix_with_user**](#leadr.auth.services.repositories.APIKeyRepository.get_by_prefix_with_user) – Get API key and associated user in a single query.
+- [**get_by_prefix_with_user**](#leadr.auth.services.repositories.APIKeyRepository.get_by_prefix_with_user) – Get API key, its user and its account's status in a single query.
 - [**update**](./auth.md#leadr.auth.services.repositories.APIKeyRepository.update) – Update an existing entity in the database.
 
 **Attributes:**
@@ -5923,10 +6273,10 @@ Get API key by prefix, returns None if not found or soft-deleted.
 get_by_prefix_with_user(key_prefix)
 ```
 
-Get API key and associated user in a single query.
+Get API key, its user and its account's status in a single query.
 
-This method performs a JOIN between api_keys and users tables to retrieve
-both entities in one database round-trip, reducing auth latency.
+This method JOINs api_keys, users and accounts to retrieve everything
+auth needs in one database round-trip, reducing auth latency.
 
 **Parameters:**
 
@@ -5934,7 +6284,8 @@ both entities in one database round-trip, reducing auth latency.
 
 **Returns:**
 
-- <code>[tuple](#tuple)\[[APIKey](#leadr.auth.domain.api_key.APIKey), [User](./accounts.md#leadr.accounts.domain.user.User)\] | None</code> – A tuple of (APIKey, User) if found and neither soft-deleted, None otherwise.
+- <code>[tuple](#tuple)\[[APIKey](#leadr.auth.domain.api_key.APIKey), [User](./accounts.md#leadr.accounts.domain.user.User), [AccountStatus](./accounts.md#leadr.accounts.domain.account.AccountStatus)\] | None</code> – A tuple of (APIKey, User, AccountStatus) if found and none of the key,
+- <code>[tuple](#tuple)\[[APIKey](#leadr.auth.domain.api_key.APIKey), [User](./accounts.md#leadr.accounts.domain.user.User), [AccountStatus](./accounts.md#leadr.accounts.domain.account.AccountStatus)\] | None</code> – user or account is soft-deleted, None otherwise.
 
 ####### `leadr.auth.services.repositories.APIKeyRepository.session`
 

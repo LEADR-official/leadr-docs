@@ -3,7 +3,7 @@
   "info": {
     "title": "LEADR Open-Source Edition - Admin & Client API",
     "description": "LEADR Open-Source Edition is the free cross-platform leaderboard backend for game devs",
-    "version": "0.10.8"
+    "version": "0.10.11"
   },
   "paths": {
     "/v1/accounts": {
@@ -959,6 +959,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whoami": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Whoami",
+        "description": "Describe the user, account and API key behind this request.\n\nLets clients confirm a key works and learn which account it acts as in a\nsingle call. Never returns key material: the caller already holds the key.\n\nReturns:\n    WhoAmIResponse for the authenticated principal.\n\nRaises:\n    401: API key missing, malformed, unknown, revoked or expired.\n    403: The key's user or account is suspended.",
+        "operationId": "whoami_v1_whoami_get",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "leadr-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Leadr-Api-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "leadr-client-nonce",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Leadr-Client-Nonce"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhoAmIResponse"
                 }
               }
             }
@@ -8324,7 +8422,7 @@
           "prefix": {
             "type": "string",
             "title": "Prefix",
-            "description": "Key prefix for identification (first 8 characters)"
+            "description": "Non-secret lookup prefix for identification (first 14 characters)"
           },
           "status": {
             "$ref": "#/components/schemas/APIKeyStatus",
@@ -10245,7 +10343,7 @@
           "prefix": {
             "type": "string",
             "title": "Prefix",
-            "description": "Key prefix for identification (first 8 characters)"
+            "description": "Non-secret lookup prefix for identification (first 14 characters)"
           },
           "status": {
             "$ref": "#/components/schemas/APIKeyStatus",
@@ -13312,6 +13410,131 @@
         ],
         "title": "VerifyCodeResponse",
         "description": "Response after verifying a code."
+      },
+      "WhoAmIAPIKey": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the API key used for this request"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Human-readable name of the API key"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix",
+            "description": "Non-secret lookup prefix for identification (first 14 characters)"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "Expiration timestamp (UTC), or null if never expires"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "prefix"
+        ],
+        "title": "WhoAmIAPIKey",
+        "description": "Non-secret metadata about the API key used for the request.\n\nIncludes the non-secret lookup prefix the API already exposes for key\nidentification, but never the key itself or its hash."
+      },
+      "WhoAmIAccount": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the API key's account"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the API key's account"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug",
+            "description": "URL slug of the API key's account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "title": "WhoAmIAccount",
+        "description": "The account the request acts as (the API key's own account)."
+      },
+      "WhoAmIResponse": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/WhoAmIUser"
+          },
+          "account": {
+            "$ref": "#/components/schemas/WhoAmIAccount"
+          },
+          "api_key": {
+            "$ref": "#/components/schemas/WhoAmIAPIKey"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user",
+          "account",
+          "api_key"
+        ],
+        "title": "WhoAmIResponse",
+        "description": "Identity of the caller, as resolved from their API key."
+      },
+      "WhoAmIUser": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the authenticated user"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Email address of the authenticated user"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Display name of the authenticated user"
+          },
+          "super_admin": {
+            "type": "boolean",
+            "title": "Super Admin",
+            "description": "Whether the user has superadmin privileges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "super_admin"
+        ],
+        "title": "WhoAmIUser",
+        "description": "The authenticated user."
       },
       "ZeroDenominatorPolicy": {
         "type": "string",
