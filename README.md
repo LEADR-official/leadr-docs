@@ -39,7 +39,7 @@ The `mkdocs.yml` file is the central configuration point for the entire document
 - Site metadata (name, URL, description)
 - Navigation structure and page ordering
 - Theme configuration (Material theme with custom overrides)
-- Plugins (search, autorefs, section-index)
+- Plugins (search, autorefs, section-index, mike)
 - Markdown extensions (admonition, code highlighting, tabbed content)
 - Build output directory (`site-md`)
 
@@ -47,42 +47,32 @@ Any changes to site structure, navigation, or features should be made in this fi
 
 ## Versioning
 
-### API Documentation
-- **Format**: Major.minor (e.g., `v1.0`, `v1.1`)
-- **Conversion**: Release `v1.2.3` → docs version `v1.2`
-- **Patch updates**: Update existing version (e.g., `v1.2.4` updates `v1.2` docs)
-- **Minor/major**: Create new version (e.g., `v1.3.0` creates `v1.3` docs)
-
-### SDK Documentation
-- **Format**: Full semantic versioning (e.g., `0.1.0`, `0.2.1`)
-- **Location**: `docs/sdks/{language}/{version}/`
-- **Compatibility**: Tracked in `docs/sdks/sdk-versions.json`
+The documentation is a single living site: only the current docs are published, under `/latest/`. The site covers components that are released separately (the LEADR OSS API, the Unity and Godot SDKs, and the LEADR app), and each page documents the latest release of its component.
 
 ## How It Works
 
 ### Automated Documentation Updates
 
-1. **Upstream Release**: When an API or SDK version is released, CI generates documentation and creates a PR to this repository
+1. **Upstream Release**: When an API version is released, CI generates documentation and creates a PR to this repository
 2. **PR Contents**:
    - Updated documentation files
-   - `.api-version` file (for API releases)
-   - Updated metadata files
+   - `.api-version` file
 3. **Review & Merge**: Review the PR and merge to `main`
-4. **Automatic Deployment**: GitHub Actions detects the version and deploys with Mike to GitHub Pages
+4. **Automatic Deployment**: GitHub Actions deploys with Mike to GitHub Pages
 
 ### Deployment Process
 
-When a PR is merged, the `deploy.yml` workflow runs, and:
-1. Extract version from `.api-version` (e.g., `v1.2.3`) if present
-2. Convert to major.minor format (e.g., `v1.2`)
-3. Deploy using Mike: `mike deploy v1.2 latest --update-aliases`
-4. Set `latest` as default version
-5. Push to `gh-pages` branch
+On every push to `main`, the `deploy.yml` workflow:
+1. Extracts the version from `.api-version` (e.g., `v1.2.3`) and converts it to major.minor (e.g., `v1.2`)
+2. Deploys using Mike: `mike deploy v1.2 latest --update-aliases`
+3. Deletes every other deployed version
+4. Sets `latest` as the default version
+5. Copies `pages-root/` (`robots.txt`, `404.html`) to the root of `gh-pages`
+6. Pushes the `gh-pages` branch
 
 Documentation is available at:
-- `https://docs.leadr.gg/v1.2/` - Specific version
-- `https://docs.leadr.gg/latest/` - Latest version
-- `https://docs.leadr.gg/` - Defaults to latest
+- `https://docs.leadr.gg/latest/` - All pages (canonical URLs)
+- `https://docs.leadr.gg/` - Redirects to latest
 
 ## Local Development
 
@@ -104,17 +94,11 @@ uv run mkdocs build
 
 # List deployed versions
 uv run mike list
-
-# Deploy a version manually
-uv run mike deploy v1.2 latest --update-aliases
-
-# Set default version
-uv run mike set-default latest
 ```
 
-## Manual Version Deployment
+## Manual Deployment
 
-To manually deploy or update a version, the deployment workflow can be triggered manually and passed a version number as input.
+Any push to `main` redeploys the docs. The deployment workflow can also be triggered manually from the Actions tab.
 
 ## Documentation
 

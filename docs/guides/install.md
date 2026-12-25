@@ -84,7 +84,7 @@ If you're using a device that's managed by your work, school, parents or other t
 - LEADR docs: https://docs.leadr.gg
 - LEADR Open Source repository: https://github.com/LEADR-official/leadr-oss
 - LEADR Releases repository: https://github.com/LEADR-official/leadr-releases
-- LEADR website: https://www.leadr.gg
+- LEADR website: https://leadr.gg
 - Our email address: hello@leadr.gg (if they email us we'll try to reassure them we're legit)
 
 ### Run the app but nothing happens

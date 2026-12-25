@@ -57,29 +57,42 @@ jobs:
             echo "No .api-version file found - skipping deployment"
           fi
 
-      - name: Deploy versioned docs with mike
+      - name: Deploy docs with mike
         if: steps.version.outputs.detected == 'true'
         env:
           CI: "true"
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
+          # Build and commit this version to the local gh-pages branch, aliased as 'latest'
+          uv run mike deploy --branch gh-pages --update-aliases "$VERSION" latest
 
-          # Deploy the versioned documentation with 'latest' alias
-          uv run mike deploy \
-            --push \
-            --remote origin \
-            --branch gh-pages \
-            --update-aliases \
-            $VERSION latest
+          # Only the current version is published: delete every other version
+          OLD_VERSIONS=$(uv run mike list --branch gh-pages --json \
+            | jq -r --arg current "$VERSION" '.[] | select(.version != $current) | .version')
+          for OLD in $OLD_VERSIONS; do
+            echo "Deleting old docs version: $OLD"
+            uv run mike delete --branch gh-pages "$OLD"
+          done
 
-          # Set latest as the default version
-          uv run mike set-default \
-            --push \
-            --remote origin \
-            --branch gh-pages \
-            latest
+          # The site root redirects to 'latest'
+          uv run mike set-default --branch gh-pages latest
 
-          echo "✅ Deployed documentation version: $VERSION (aliased as 'latest')"
+          echo "Built documentation version: $VERSION (aliased as 'latest')"
+
+      - name: Sync root files (robots.txt, 404.html)
+        if: steps.version.outputs.detected == 'true'
+        run: |
+          WORKTREE="$RUNNER_TEMP/gh-pages"
+          git worktree add "$WORKTREE" gh-pages
+          cp pages-root/* "$WORKTREE/"
+          git -C "$WORKTREE" add --all
+          git -C "$WORKTREE" diff --cached --quiet \
+            || git -C "$WORKTREE" commit -m "Sync root files from pages-root"
+          git worktree remove "$WORKTREE"
+
+      - name: Publish gh-pages
+        if: steps.version.outputs.detected == 'true'
+        run: git push origin gh-pages
 
       - name: Verify deployment
         if: steps.version.outputs.detected == 'true'

@@ -1,179 +1,89 @@
 # Documentation Versioning
 
-This document explains how documentation versioning works in the LEADR documentation portal.
+This document explains how the LEADR documentation is versioned and deployed.
 
 ## Overview
 
-Documentation versions are tied to API releases using a PR-based workflow. All changes are visible and traceable through pull requests.
+The documentation is a single living site. Only the current docs are published, at:
 
-## Versioning Strategy
+- https://docs.leadr.gg/latest/ (all pages)
+- https://docs.leadr.gg/ (redirects to `/latest/`)
 
-- **API versions**: Use **major.minor** format (e.g., `v1.0`, `v1.1`, `v2.0`)
-- **SDK versions**: Use **full semantic versioning** (e.g., `0.1.0`, `0.2.1`)
-- **Documentation versions**: Follow API major.minor versions (e.g., `v1.0`, `v1.1`)
+Older versions are not kept online. The site documents several components that are released
+on their own schedules (the LEADR OSS API, the Unity and Godot SDKs, and the LEADR app), so a
+single site-wide version number cannot describe them all. Each page documents the latest
+release of its component. Anyone running an older release should refer to that release's tag
+in the component's GitHub repository.
 
-### Version Conversion
+## How Deployment Works
 
-When an API releases `v1.2.3`, the documentation is deployed as `v1.2`:
-- `v1.2.3` → `v1.2` (documentation version)
-- `v1.2.4` → `v1.2` (updates existing `v1.2` docs)
-- `v1.3.0` → `v1.3` (new documentation version)
+Deployments are triggered by pushes to `main` and use [mike](https://github.com/jimporter/mike)
+to publish to the `gh-pages` branch.
 
-This means patch releases update the same documentation version, while minor/major releases create new versions.
+1. The workflow reads `docs/api/.api-version` (written by the `leadr-oss` release PR, e.g.
+   `v1.2.3`) and converts it to major.minor (`v1.2`).
+2. The docs are built and deployed as that version with the `latest` alias:
+   `mike deploy v1.2 latest --update-aliases`.
+3. Every other deployed version is deleted with `mike delete`.
+4. `latest` is set as the default, so the site root redirects to it.
+5. The files in `pages-root/` (`robots.txt`, `404.html`) are copied to the root of `gh-pages`.
+6. `gh-pages` is pushed once.
 
-## Workflow
+The version directory (e.g. `/v1.2/`) still exists on the site because `/latest/` is an alias
+for it, but it is an implementation detail: always link to `/latest/`.
 
-### 1. API Release Triggers PR
+## SEO
+
+- `canonical_version: latest` in `mkdocs.yml` makes every page's canonical URL, and the
+  generated `sitemap.xml`, use `https://docs.leadr.gg/latest/`. These URLs stay stable across
+  releases.
+- `pages-root/robots.txt` points crawlers at `https://docs.leadr.gg/latest/sitemap.xml`.
+- `pages-root/404.html` sends visitors who follow links to deleted versions
+  (`/v0.9/guides/install/`) or unversioned paths (`/sdks/unity`) to the same page under
+  `/latest/`.
+
+## Upstream Releases
 
 When a new API version is released in `leadr-oss`:
 
-1. Release workflow generates API documentation
-2. Creates a `.api-version` file containing the release tag (e.g., `v1.2.3`)
-3. Creates a PR in `leadr-docs` with:
-   - Updated API docs in `docs/api/`
-   - The `.api-version` file
-   - Commit message: `docs(api): update API docs for v1.2.3`
+1. The release workflow generates API documentation and opens a PR in `leadr-docs` with the
+   updated `docs/api/` files and `.api-version`.
+2. Review and merge the PR to `main`.
+3. The deploy workflow publishes the new docs and removes the previous version.
 
-### 2. Review and Merge PR
+SDK and app documentation lives in `docs/sdks/` and `docs/guides/` and is published with
+whatever is on `main` at the next deploy.
 
-1. Review the PR to ensure docs look correct
-2. Merge to `main` branch
+## Manual Deployment
 
-### 3. Automatic Deployment
-
-When the PR is merged:
-
-1. GitHub Actions workflow detects the `.api-version` file
-2. Extracts the version and converts to major.minor (e.g., `v1.2.3` → `v1.2`)
-3. Deploys documentation using mike: `mike deploy v1.2`
-4. Updates the `latest` alias to point to this version
-5. Sets `latest` as the default version
-
-### 4. Documentation Published
-
-The versioned documentation is now live at:
-- https://docs.leadr.gg/v1.2/ (specific version)
-- https://docs.leadr.gg/latest/ (latest alias)
-- https://docs.leadr.gg/ (defaults to latest)
-
-## SDK Versioning
-
-SDKs follow a similar PR-based workflow but maintain full semantic versioning:
-
-### Directory Structure
-
-```
-docs/sdks/
-├── python/
-│   ├── sdk.meta.json
-│   ├── 0.1.0/
-│   ├── 0.1.1/
-│   └── latest -> 0.1.1
-└── sdk-versions.json
-```
-
-### SDK Release Process
-
-1. SDK release triggers workflow in SDK repository
-2. Workflow generates docs and creates PR in `leadr-docs`
-3. PR includes:
-   - Versioned docs in `docs/sdks/{language}/{version}/`
-   - Updated `sdk.meta.json` with version info
-   - Updated `latest` symlink
-4. Review and merge PR
-5. Next API docs deployment includes the updated SDK docs
-
-### SDK Compatibility Matrix
-
-The `docs/sdks/sdk-versions.json` file tracks SDK version compatibility:
-
-```json
-{
-  "v1.0": {
-    "python": ["0.1.0", "0.1.1"],
-    "javascript": ["0.2.0"]
-  },
-  "v1.1": {
-    "python": ["0.1.2", "0.2.0"],
-    "javascript": ["0.2.1"]
-  }
-}
-```
-
-This allows each API documentation version to display all compatible SDK versions.
-
-## Manual Version Deployment
-
-To manually deploy a specific version:
-
-1. Create a `.api-version` file:
-   ```bash
-   echo "v1.2.3" > docs/api/.api-version
-   ```
-
-2. Commit and push to `main`:
-   ```bash
-   git add docs/api/.api-version
-   git commit -m "docs(api): deploy documentation for v1.2.3"
-   git push origin main
-   ```
-
-3. The workflow will automatically deploy as `v1.2`
-
-## Updating Existing Versions
-
-To update an existing version (e.g., fix typos in v1.2 docs):
-
-1. Update the `.api-version` file to match the version (e.g., `v1.2.0`)
-2. Make your documentation changes
-3. Commit and push to `main`
-4. The workflow will redeploy the `v1.2` version with your updates
-
-## Version Management
-
-### Listing Versions
-
-View all deployed versions:
-```bash
-uv run mike list
-```
-
-### Deleting Versions
-
-Remove an old version:
-```bash
-uv run mike delete v1.0 --push
-```
-
-### Setting Default Version
-
-Change the default version:
-```bash
-uv run mike set-default v1.2 --push
-```
+Any push to `main` redeploys the current version. The workflow can also be run manually from
+the Actions tab ("Build & publish docs" → "Run workflow").
 
 ## Troubleshooting
 
 ### Deployment Skipped
 
-If you see "No .api-version file found - skipping deployment" in the workflow logs:
-- The `.api-version` file is missing or in the wrong location
-- It should be at `docs/api/.api-version`
-- Ensure the file is committed and pushed
+If the workflow logs "No .api-version file found - skipping deployment", the file
+`docs/api/.api-version` is missing. It must be committed at that exact path.
 
 ### Wrong Version Deployed
 
 Check the version extraction logic:
+
 ```bash
-# Test locally
 cat docs/api/.api-version | tr -d '[:space:]' | sed -E 's/^v?([0-9]+\.[0-9]+).*/v\1/'
 ```
 
 This should output the major.minor version (e.g., `v1.2`).
 
+### Inspecting What Is Deployed
+
+```bash
+git fetch origin gh-pages:gh-pages
+uv run mike list
+```
+
 ## References
 
 - [Mike Documentation](https://github.com/jimporter/mike)
 - [MkDocs Documentation](https://www.mkdocs.org/)
-- API Repository: `leadr-oss`
-- SDK Repositories: TBD

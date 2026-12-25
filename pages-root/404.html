@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found | LEADR Docs</title>
+  <script>
+    // Only the latest docs are published. Send old versioned links (/v0.9/guides/install/)
+    // and unversioned links (/sdks/unity) to the same page under /latest/.
+    (function () {
+      var path = window.location.pathname;
+      if (path === "/latest" || path.indexOf("/latest/") === 0) {
+        return;
+      }
+      var rest = path.replace(/^\/v\d+(\.\d+)*(\/|$)/, "/");
+      window.location.replace("/latest" + rest + window.location.search + window.location.hash);
+    })();
+  </script>
+  <style>
+    body { font-family: Figtree, system-ui, sans-serif; margin: 15vh auto; max-width: 32rem; padding: 0 1.5rem; text-align: center; color: #222; }
+    a { color: #FF007A; }
+  </style>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p>This page doesn't exist or has moved.</p>
+  <p><a href="/latest/">Go to the LEADR docs home</a></p>
+</body>
+</html>

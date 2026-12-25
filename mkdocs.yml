@@ -33,6 +33,9 @@ plugins:
   - search
   - autorefs
   - section-index
+  - mike:
+      canonical_version: latest
+      version_selector: false
 markdown_extensions:
   - admonition
   - pymdownx.details
@@ -104,8 +107,6 @@ extra_css:
   - stylesheets/extra.css
 
 extra:
-  version:
-    provider: mike
   social:
     - icon: fontawesome/brands/discord
       link: https://discord.gg/RMUukcAxSZ
