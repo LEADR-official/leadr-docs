@@ -13,7 +13,7 @@
         <meta name="author" content="LEADR">
       
       
-        <link rel="canonical" href="https://docs.leadr.gg/v0.10/about/">
+        <link rel="canonical" href="https://docs.leadr.gg/latest/about/">
       
       
         <link rel="prev" href="../api/reference/">
@@ -31,8 +31,8 @@
 <meta property="og:site_name" content="LEADR Docs">
 <meta property="og:title" content="About | LEADR Docs">
 <meta property="og:description" content="Documentation for LEADR - the cross-platform leaderboard backend for indie game developers">
-<meta property="og:url" content="https://docs.leadr.gg/v0.10/about/">
-<meta property="og:image" content="https://docs.leadr.gg/v0.10/assets/images/og-image.png">
+<meta property="og:url" content="https://docs.leadr.gg/latest/about/">
+<meta property="og:image" content="https://docs.leadr.gg/latest/assets/images/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LEADR - Cross-platform leaderboard backend for indie game developers">
@@ -57,7 +57,7 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "LEADR Docs",
-  "url": "https://docs.leadr.gg/v0.10",
+  "url": "https://docs.leadr.gg/latest",
   "description": "Documentation for LEADR - the cross-platform leaderboard backend for indie game developers",
   "publisher": {
     "@type": "Organization",
@@ -66,7 +66,7 @@
   },
   "potentialAction": {
     "@type": "SearchAction",
-    "target": "https://docs.leadr.gg/v0.10?q={search_term_string}",
+    "target": "https://docs.leadr.gg/latest?q={search_term_string}",
     "query-input": "required name=search_term_string"
   }
 }
@@ -140,10 +140,6 @@
     <div data-md-component="announce">
       
     </div>
-    
-      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
-        
-      </div>
     
     
       
@@ -1588,6 +1584,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1599,6 +1608,34 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Versions
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1668,6 +1705,23 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Versions
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1684,11 +1738,18 @@
 
 <h1 id="about-leadr">About LEADR<a class="headerlink" href="#about-leadr" title="Permanent link">&para;</a></h1>
 <p>LEADR started from a simple observation: indie game developers were stuck between terrible options. Platform lock-in with Steam or console-specific solutions. Bloated enterprise backends that want to run your entire game and cost a fortune. Or burning precious development time building leaderboards from scratch. But more than that, the existing solutions were <em>boring</em>. They store scores and call it done. As a backend and product developer with game development as a hobby, I kept thinking: we could do so much more. The amplifying potential of leaderboards as social infrastructure is enormous, so much more than just data storage. They're the difference between "I beat the game" and "I need to beat Sarah's speedrun." Between a game you finish and a game you keep coming back to.</p>
-<p>That's why LEADR exists. We follow the Unix philosophy: do one thing, and do it brilliantly. We're not trying to be your entire backend. We focus exclusively on leaderboards, achievements, and the social features that turn single-player experiences into community events. For more details check out our blog post on the topic, <a href="https://www.leadr.gg/blog/why-we-built-a-game-leaderboard-service">Why We Built a Game Leaderboard Service</a>.</p>
+<p>That's why LEADR exists. We follow the Unix philosophy: do one thing, and do it brilliantly. We're not trying to be your entire backend. We focus exclusively on leaderboards, achievements, and the social features that turn single-player experiences into community events. For more details check out our blog post on the topic, <a href="https://leadr.gg/blog/why-we-built-a-game-leaderboard-service">Why We Built a Game Leaderboard Service</a>.</p>
 <p>We're a small, bootstrapped outfit based in Europe, built by people who love playing, making, and supporting games. No venture capital, no pressure to pivot to blockchain, no quarterly targets forcing us to bloat the feature set. We're building something sustainable for the long term, growing organically with the indie community. The core platform is open-source under Apache 2.0:, so you can see exactly how it works, even self-host it if you want, and trust that we're not going anywhere because the code is yours regardless.</p>
 <p>LEADR brings professional backend expertise to solve real game developer problems. This isn't about replicating the bloated all-in-one solutions that already exist. It's about building engagement infrastructure that actually makes games stickier and more social. Web-viewable leaderboards your players can share on Discord. Seasonal tournaments that create "just one more run" moments. Embeddable widgets for your game's website. Streamer integration that turns speedruns into community events. The features that matter, built for developers who want to focus on making great games instead of wrestling with backend configuration. Cross-platform from day one - Unity, Godot, Unreal, GameMaker, or anything that speaks HTTP. We play nice with your existing stack. We're not here to own your game; we're here to make it even more awesome.</p>
 <p>We're still early in this journey, and we want to build LEADR alongside the indie community, not just for it. If you've got thoughts on what leaderboard infrastructure should look like, frustrations with existing tools, or just want to chat about game development - we'd love to hear from you.</p>
 <p>Join us for a chat on <a href="https://discord.gg/RMUukcAxSZ">Discord</a>, find us on <a href="https://www.reddit.com/r/LEADR/">Reddit</a>, or drop us an email at hello@leadr.gg. Your input shapes what we build. Let's make game services less boring together.</p>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p>These docs always describe the latest release of each part of LEADR. If you're running an older release, check its release notes on GitHub:</p>
+<ul>
+<li><a href="https://github.com/LEADR-official/leadr-oss/releases">LEADR OSS (API) releases</a></li>
+<li><a href="https://github.com/LEADR-official/leadr-sdk-unity/releases">Unity SDK releases</a></li>
+<li><a href="https://github.com/LEADR-official/leadr-sdk-godot/releases">Godot SDK releases</a></li>
+</ul>
 
 
 
@@ -1784,7 +1845,7 @@
     
     
       
-      <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
